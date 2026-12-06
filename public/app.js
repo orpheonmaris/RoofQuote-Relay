@@ -1,13 +1,14 @@
 'use strict';
 const el = id => document.getElementById(id);
 const clean = (s,n=120) => String(s||'').trim().slice(0,n);
-const price = 750; // quoted starting monthly fee; actual client scope may differ
+const price = 399; // quoted starting monthly fee; actual client scope may differ
 let current=null;
 const messages={
-  New:"Would be eligible for one check-in after 48 hours only if the client enables it, consent stays valid, and nobody replies. This demo schedules nothing.",
+  New:"The owner would be eligible for a reminder after 45 minutes if the inquiry remains New, with a second reminder two hours later. No additional homeowner email is sent.",
   Contacted:"No follow-up: the roofer marked the inquiry Contacted.",
   Booked:"No follow-up: the inquiry was marked Booked.",
-  Responded:"No follow-up: the homeowner has responded.",
+  'Closed - Won':"No staff reminder: this inquiry is closed.",
+  'Closed - Lost':"No staff reminder: this inquiry is closed.",
   'Do not contact':"No follow-up: the homeowner must not receive more messages."
 };
 function announce(message){const node=el('demo-announcement');if(node)node.textContent=message}
@@ -15,9 +16,9 @@ function updateStatus(){
   if(!el('sim-status')||!el('follow-message'))return;
   const status=el('sim-status').value,consent=el('sim-consent').checked;
   const allowed=status==='New'&&consent;
-  const text=(!consent&&status==='New')?'No follow-up: permission for an optional homeowner check-in was not given.':messages[status];
+  const text=(!consent&&status==='New')?'Staff reminder preview is disabled. No additional homeowner message is sent.':messages[status];
   el('follow-message').textContent=text;
-  el('follow-status').textContent=allowed?'Possible, not scheduled':'Suppressed';
+  el('follow-status').textContent=allowed?'Eligible in demo':'Suppressed';
   el('follow-status').style.background=allowed?'#f4e6db':'#e5f1e8';
   el('follow-status').style.color=allowed?'#784529':'#315b3e';
   if(current){current.status=status;announce('Status '+status+'. '+text)}
@@ -39,7 +40,7 @@ if(el('simulate-form')){
   el('sim-consent').addEventListener('change',updateStatus);
   el('sim-copy').addEventListener('click',async()=>{
     if(!current)return;
-    const summary=['RoofQuote Relay / FICTIONAL LEAD','Name: '+current.name,'ZIP: '+current.zip,'Service: '+current.service,'Notes: '+current.notes,'Owner status: '+current.status,'Optional follow-up consent: '+(current.consent?'Yes':'No'),el('follow-message').textContent,'Demo only. Nothing transmitted.'].join('\n');
+    const summary=['RoofQuote Relay / FICTIONAL LEAD','Name: '+current.name,'ZIP: '+current.zip,'Service: '+current.service,'Notes: '+current.notes,'Owner status: '+current.status,'Staff reminder preview: '+(current.consent?'Yes':'No'),el('follow-message').textContent,'Demo only. Nothing transmitted.'].join('\n');
     try{await navigator.clipboard.writeText(summary);el('copy-feedback').textContent='Copied the fictional lead summary.'}
     catch(_){el('copy-feedback').textContent='Clipboard was blocked. Please copy from the visible summary.'}
   });
@@ -52,7 +53,7 @@ function calculate(){
   el('margin-val').textContent=margin.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
   el('jobs-val').textContent=String(jobs);
   const percent=(jobs/Math.max(1,volume)*100).toFixed(1);
-  const txt=`At an estimated ${margin.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0})} contribution per additional completed job, ${jobs} such ${jobs===1?'job':'jobs'} would cover a $750 monthly fee. At ${volume} inquiries per month, that is ${percent}% of incoming requests. This is an illustrative threshold, not a forecast of additional jobs.`;
+  const txt=`At an estimated ${margin.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0})} contribution per additional completed job, ${jobs} such ${jobs===1?'job':'jobs'} would cover a $399 monthly fee. At ${volume} inquiries per month, that is ${percent}% of incoming requests. This is an illustrative threshold, not a forecast of additional jobs.`;
   if(el('jobs-note'))el('jobs-note').textContent=txt;
 }
 if(el('calc-inquiries')&&el('calc-margin')){
